@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Flowchart & Pseudocode – Game-like Activity (සිංහල)</title>
+<style>
+@keyframes floaty { 0% { transform: translateY(0px);} 50% { transform: translateY(-6px);} 100% { transform: translateY(0px);} }
+:root{
+  --bg:#0f1724; --card:#0b1220; --accent:#ffb86b; --accent2:#7afcff; --muted:#9fb0c8; --good:#5ee8a2; --bad:#ff6b6b;
+  --glass: rgba(255,255,255,0.03);
+  --radius:14px;
+}
+*{box-sizing:border-box;font-family: "Malithi Web", "Noto Sans Sinhala", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:var(--accent2)}
+body{margin:0;background:linear-gradient(180deg,#071021,#0f1724);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.app{width:100%;max-width:1200px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:20px;padding:18px;border:1px solid rgba(255,255,255,0.04);box-shadow: 0 12px 40px rgba(2,6,23,0.65);}
+.header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#ff8fb8);display:flex;align-items:center;justify-content:center;font-weight:800;color:#051018;box-shadow:0 6px 18px rgba(255,184,107,0.12);animation:floaty 3s ease-in-out infinite}
+.title{font-size:20px;color:var(--accent);margin:0}
+.subtitle{font-size:12px;color:var(--muted);margin-top:2px}
+.controls{display:flex;align-items:center;gap:8px}
+input.name{padding:8px 12px;border-radius:10px;border:none;background:rgba(255,255,255,0.02);color:var(--accent2);min-width:200px}
+.btn{padding:8px 12px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--accent),#ff8fb8);color:#051018;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(255,184,107,0.08)}
+.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--accent2);font-weight:600}
+.layout{display:grid;grid-template-columns: 1fr 360px;gap:16px;margin-top:12px}
+.main{padding:14px;border-radius:14px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.03);min-height:560px;overflow:auto}
+.aside{padding:14px;border-radius:14px;background:linear-gradient(180deg, rgba(10,15,20,0.2), rgba(10,15,20,0.15));border:1px solid rgba(255,255,255,0.02);min-height:560px;color:var(--muted)}
+.section{margin-bottom:18px}
+.h3{font-size:16px;color:var(--accent);margin:0 0 8px 0}
+.card{background:var(--card);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.02);margin-bottom:10px}
+.question{display:flex;align-items:flex-start;gap:12px;padding:10px;border-radius:10px;background:linear-gradient(90deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));border:1px solid rgba(255,255,255,0.02)}
+.qnum{width:36px;height:36px;border-radius:8px;background:rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:700}
+.options{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.opt{padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.02);cursor:pointer}
+.opt.correct{border-color:var(--good);background:linear-gradient(90deg, rgba(94,232,162,0.06), rgba(94,232,162,0.02));color:var(--good)}
+.opt.wrong{border-color:var(--bad);background:linear-gradient(90deg, rgba(255,102,102,0.06), rgba(255,102,102,0.02));color:var(--bad)}
+
+.dragWrap{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.draggable{padding:8px 10px;border-radius:8px;background:linear-gradient(90deg,#12202a,#0f1a2a);border:1px solid rgba(255,255,255,0.03);cursor:grab;color:var(--accent2)}
+.dropzone{min-width:220px;min-height:44px;padding:10px;border-radius:8px;border:2px dashed rgba(255,255,255,0.03);display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:transparent}
+
+.fillInput{padding:8px;border-radius:8px;border:none;background:rgba(255,255,255,0.02);color:var(--accent2);min-width:120px}
+
+.progress{height:14px;background:rgba(255,255,255,0.03);border-radius:10px;overflow:hidden}
+.progressBar{height:100%;background:linear-gradient(90deg,var(--good),#7afcff);width:0%}
+
+.score{font-size:22px;color:var(--accent2);font-weight:800;margin-top:8px}
+.small{font-size:13px;color:var(--muted)}
+
+/* animations */
+.fadeIn{animation:fadein 600ms ease both}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* responsive */
+@media (max-width:980px){.layout{grid-template-columns:1fr}.aside{order:2}}
+
+</style>
+</head>
+<body>
+<div class="app fadeIn" role="application">
+  <div class="header">
+    <div class="brand">
+      <div class="logo">FL</div>
+      <div>
+        <div class="title">Flowchart & Pseudocode – ක්‍රියාකාරකම</div>
+        <div class="subtitle small">Grade 11 — Chapter 1 (Sinhala)</div>
+      </div>
+    </div>
+    <div class="controls">
+      <input aria-label="student name" class="name" id="studentName" placeholder="නම ඇතුල් කරන්න (Student name)"/>
+      <button class="btn" id="startBtn">Start Game</button>
+      <button class="btn ghost" id="soundToggle">🔊 Sound: On</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <main class="main" id="mainArea">
+      <div id="intro" class="section fadeIn">
+        <h2 class="h3">ආයුබෝවන්! 😊</h2>
+        <p class="small">ඔබට මෙම ක්‍රියාකාරකම් මාලාවෙන් flowcharts (ගැලීම් සටහන්) හා pseudocode (ව්‍යාජකේත) පිළිබඳ හැකියාවන් පුහුණු කරගත හැක. ක්‍රියාමාර්ග 5ක් ඇත. සෑම නිවැරදි පිළිතුරකින්ද ලකුණු ලැබේ. සූදානම් නම් <strong>Start Game</strong> ඔබන්න.</p>
+      </div>
+
+      <!-- Activity 1: MCQ - identify symbol -->
+      <section id="act1" class="section" style="display:none">
+        <div class="h3">Activity 1 — Identify Flowchart Symbol</div>
+        <div class="card">
+          <div class="question">
+            <div class="qnum">1</div>
+            <div style="flex:1">
+              <div><strong>වරණය දැක්වෙන සංකේතය කුමක්ද? (yes/no) in a flowchart?</strong></div>
+              <div class="options" id="act1opts">
+                <div class="opt" data-val="0">Rectangle (Process)</div>
+                <div class="opt" data-val="1">Parallelogram (Input/Output)</div>
+                <div class="opt" data-val="2">Diamond (Decision)</div>
+                <div class="opt" data-val="3">Oval (Start/End)</div>
+              </div>
+              <div style="margin-top:10px"><button class="btn" onclick="checkAct1()">Check</button> <button class="btn ghost" onclick="resetAct1()">Reset</button></div>
+              <div id="act1fb" class="small" style="margin-top:8px"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Activity 2: Drag & Drop order steps -->
+      <section id="act2" class="section" style="display:none">
+        <div class="h3">Activity 2 — ගැලිම් සටහන් පියවර අනුපිළිවෙලින් සකසන්න (drag & drop)</div>
+        <div class="card">
+          <div class="small">Order the steps to calculate the sum of numbers from 1 to N.</div>
+          <div style="margin-top:10px" class="dragWrap" id="drags">
+            <div class="draggable" draggable="true" id="d1">Read N</div>
+            <div class="draggable" draggable="true" id="d2">Sum ← 0</div>
+            <div class="draggable" draggable="true" id="d3">i ← 1</div>
+            <div class="draggable" draggable="true" id="d4">Sum ← Sum + i</div>
+            <div class="draggable" draggable="true" id="d5">Print Sum</div>
+            <div class="draggable" draggable="true" id="d6">i ← i + 1</div>
+            <div class="draggable" draggable="true" id="d7">If i ≤ N then repeat</div>
+          </div>
+          <div style="margin-top:14px">Drop here in order:</div>
+          <div id="dropSlots" style="margin-top:8px;display:flex;flex-direction:column;gap:8px">
+            <div class="dropzone" data-slot="1"></div>
+            <div class="dropzone" data-slot="2"></div>
+            <div class="dropzone" data-slot="3"></div>
+            <div class="dropzone" data-slot="4"></div>
+            <div class="dropzone" data-slot="5"></div>
+            <div class="dropzone" data-slot="6"></div>
+            <div class="dropzone" data-slot="7"></div>
+          </div>
+          <div style="margin-top:10px"><button class="btn" onclick="checkAct2()">Check</button> <button class="btn ghost" onclick="resetAct2()">Reset</button></div>
+          <div id="act2fb" class="small" style="margin-top:8px"></div>
+        </div>
+      </section>
+
+      <!-- Activity 3: හිස්තැන් පුරවා ව්‍යාජ කේතය සම්පූර්ණ කරන්න -->
+      <section id="act3" class="section" style="display:none">
+        <div class="h3">Activity 3 — Fill the blanks (Pseudocode)</div>
+        <div class="card">
+          <div class="small">Fill the missing keywords in pseudocode:</div>
+          <pre style="background:transparent;padding:8px;border-radius:8px;color:var(--muted)">
+1 • ___ A, B, C
+2 • ___ A, B, C
+3 • IF A &gt; B AND A &gt; C THEN
+4 •    PRINT "Maximum =" , A
+5 • ELSE
+6 •    IF B &gt; C THEN
+7 •       PRINT "Maximum =" , B
+8 •    ELSE
+9 •       PRINT "Maximum =" , C
+10 • ENDIF
+11 • ___
+</pre>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input class="fillInput" id="f1" placeholder="(keyword)"/>
+            <input class="fillInput" id="f2" placeholder="(keyword)"/>
+            <input class="fillInput" id="f11" placeholder="(keyword at line 11)"/>
+          </div>
+          <div style="margin-top:10px"><button class="btn" onclick="checkAct3()">Check</button> <button class="btn ghost" onclick="resetAct3()">Reset</button></div>
+          <div id="act3fb" class="small" style="margin-top:8px"></div>
+        </div>
+      </section>
+
+      <!-- Activity 4: සටහනේ ඊලඟ පියවර දක්වන්න -->
+      <section id="act4" class="section" style="display:none">
+        <div class="h3">Activity 4 — Choose the correct next step</div>
+        <div class="card">
+          <div class="small">Given a flowchart start: Read X; IF X % 2 == 0 → Print "Even" ELSE Print "Odd". What is the correct pseudocode IF statement?</div>
+          <div class="options" style="margin-top:8px" id="act4opts">
+            <div class="opt" data-val="0">IF X % 2 = 1 THEN Print "Odd" ELSE Print "Even"</div>
+            <div class="opt" data-val="1">IF X % 2 == 0 THEN Print "Even" ELSE Print "Odd"</div>
+            <div class="opt" data-val="2">IF X / 2 THEN Print "Even"</div>
+            <div class="opt" data-val="3">IF X &gt; 0 THEN Print "Positive"</div>
+          </div>
+          <div style="margin-top:10px"><button class="btn" onclick="checkAct4()">Check</button> <button class="btn ghost" onclick="resetAct4()">Reset</button></div>
+          <div id="act4fb" class="small" style="margin-top:8px"></div>
+        </div>
+      </section>
+
+      <!-- Activity 5: ක්ෂණික ප්‍රශ්න (3 MCQs) -->
+      <section id="act5" class="section" style="display:none">
+        <div class="h3">Activity 5 — Quick Quiz</div>
+        <div class="card" id="quizArea">
+          <!-- questions will be injected -->
+        </div>
+        <div style="margin-top:10px"><button class="btn" onclick="checkAct5()">Submit Quiz</button> <button class="btn ghost" onclick="resetAct5()">Reset Quiz</button></div>
+        <div id="act5fb" class="small" style="margin-top:8px"></div>
+      </section>
+
+      <!-- Completion screen -->
+      <section id="done" class="section" style="display:none">
+        <div class="h3">Game Complete 🎉</div>
+        <div class="card">
+          <div class="score">Final Score: <span id="finalScore">0</span> / 10</div>
+          <div class="small" style="margin-top:8px">Save your results or print the page for records.</div>
+          <div style="margin-top:10px"><button class="btn" onclick="saveResults()">💾 Save Results</button> <button class="btn" onclick="window.print()">🖨️ Print</button></div>
+          <div id="doneMsg" class="small" style="margin-top:10px"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <aside class="aside">
+      <div class="section">
+        <div class="h3"> Progress </div>
+        <div class="card">
+          <div class="small">Activities completed</div>
+          <div style="margin-top:8px" class="progress"><div class="progressBar" id="progBar" style="width:0%"></div></div>
+          <div class="small" style="margin-top:8px">Scoreboard</div>
+          <div class="score" id="liveScore">0</div>
+          <div class="small">/ 10 points</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="h3">Hints & Help</div>
+        <div class="card small">
+          <ul>
+            <li>Decision symbol = diamond</li>
+            <li>Process = rectangle</li>
+            <li>Input/Output = parallelogram</li>
+            <li>Start/End = oval</li>
+            <li>Use the Sound toggle to enable/disable feedback sounds</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="h3">Controls</div>
+        <div class="card small">
+          <button class="btn ghost" onclick="goTo('act1')">Activity 1</button>
+          <button class="btn ghost" onclick="goTo('act2')">Activity 2</button>
+          <button class="btn ghost" onclick="goTo('act3')">Activity 3</button>
+          <button class="btn ghost" onclick="goTo('act4')">Activity 4</button>
+          <button class="btn ghost" onclick="goTo('act5')">Activity 5</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="h3">Save / Reset</div>
+        <div class="card small">
+          <button class="btn" onclick="saveResults()">Save Results</button>
+          <button class="btn ghost" onclick="resetAll()">Reset All</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+// Game state
+let score = 0;
+let completed = 0;
+let soundOn = true;
+const maxScore = 10; // ලබාගත් සම්පූර්ණ ලකුණු
+const studentEl = document.getElementById('studentName');
+
+// Simple audio feedback with WebAudio API
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function playTone(type='correct'){
+  if(!soundOn) return;
+  if(!audioCtx) audioCtx = new AudioCtx();
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.connect(g); g.connect(audioCtx.destination);
+  if(type==='correct'){ o.frequency.value = 880; g.gain.value = 0.03; o.start(); setTimeout(()=>o.stop(),150); }
+  else { o.frequency.value = 220; g.gain.value = 0.03; o.start(); setTimeout(()=>o.stop(),200); }
+}
+
+// Start game
+document.getElementById('startBtn').addEventListener('click', ()=>{
+  const name = studentEl.value.trim();
+  if(!name){ alert('ඔබේ නම ඇතුල් කරන්න (Please enter your name).'); studentEl.focus(); return; }
+  document.getElementById('intro').style.display='none';
+  showActivity('act1');
+  updateUI();
+});
+
+// Sound toggle
+document.getElementById('soundToggle').addEventListener('click', ()=>{
+  soundOn = !soundOn;
+  document.getElementById('soundToggle').textContent = soundOn ? '🔊 Sound: On' : '🔇 Sound: Off';
+});
+
+function showActivity(id){
+  // hide all activities
+  ['act1','act2','act3','act4','act5','done'].forEach(i=>{ const el=document.getElementById(i); if(el) el.style.display='none'; });
+  document.getElementById(id).style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// goTo helper
+function goTo(id){ showActivity(id); }
+
+// Activity 1 logic
+let act1Answered = false;
+function checkAct1(){
+  const opts = document.querySelectorAll('#act1opts .opt');
+  let selected = null;
+  opts.forEach(o=>{ if(o.dataset.selected==='true') selected=o; });
+  if(!selected){
+    alert('Select an option first.');
+    return;
+  }
+  const val = parseInt(selected.getAttribute('data-val'));
+  const fb = document.getElementById('act1fb');
+  if(val===2){
+    fb.textContent = 'නිවැරදිය! Decision සංකේතය diamond  වේ.';
+    fb.style.color = 'var(--good)';
+    if(!act1Answered){ score+=2; completed+=1; act1Answered=true; updateUI(); playTone('correct'); }
+    selected.classList.add('correct');
+  } else {
+    fb.textContent = 'Try again — මෙය decision නොවේ.';
+    fb.style.color = 'var(--bad)';
+    selected.classList.add('wrong');
+    playTone('wrong');
+  }
+}
+function resetAct1(){
+  document.getElementById('act1fb').textContent='';
+  document.querySelectorAll('#act1opts .opt').forEach(o=>{ o.classList.remove('correct','wrong'); o.dataset.selected='false'; o.style.outline='none'; });
+  act1Answered=false;
+}
+
+// click behavior for options (toggle selection)
+document.querySelectorAll('#act1opts .opt').forEach(opt=>{
+  opt.addEventListener('click', ()=>{
+    document.querySelectorAll('#act1opts .opt').forEach(o=>o.dataset.selected='false');
+    opt.dataset.selected='true';
+    document.querySelectorAll('#act1opts .opt').forEach(o=>o.style.outline='none');
+    opt.style.outline='2px solid rgba(255,255,255,0.04)';
+  });
+});
+
+// Activity 2 drag & drop
+const drags = document.querySelectorAll('.draggable');
+drags.forEach(d=>{
+  d.addEventListener('dragstart', dragStart);
+});
+const dropzones = document.querySelectorAll('.dropzone');
+dropzones.forEach(z=>{
+  z.addEventListener('dragover', dragOver);
+  z.addEventListener('drop', dropToZone);
+});
+function dragStart(e){ e.dataTransfer.setData('text/plain', e.target.id); setTimeout(()=>e.target.style.opacity='0.4',50); }
+function dragOver(e){ e.preventDefault(); }
+function dropToZone(e){
+  e.preventDefault();
+  const id = e.dataTransfer.getData('text/plain');
+  const dragged = document.getElementById(id);
+  if(!dragged) return;
+  const zone = e.currentTarget;
+  const clone = dragged.cloneNode(true);
+  clone.id = id + '_' + Math.random().toString(36).slice(2,6);
+  clone.style.opacity='1'; clone.style.cursor='default';
+  clone.draggable = false;
+  zone.innerHTML = ''; zone.appendChild(clone);
+  dragged.style.visibility = 'hidden';
+}
+function checkAct2(){
+  const expected = ['d1','d2','d3','d4','d6','d7','d5'];
+  const actual = [];
+  document.querySelectorAll('.dropzone').forEach(z=>{
+    const child = z.querySelector('.draggable');
+    if(child){
+      let orig = child.id.split('_')[0];
+      actual.push(orig);
+    } else actual.push(null);
+  });
+  const fb = document.getElementById('act2fb');
+  let correctCount = 0;
+  for(let i=0;i<expected.length;i++) if(actual[i]===expected[i]) correctCount++;
+  if(correctCount===7){
+    fb.textContent = 'සුපිරි! ඔබ නිවැරදි ව සකසා ඇත.';
+    fb.style.color = 'var(--good)';
+    if(!window.act2Answered){ score+=3; completed+=1; window.act2Answered=true; updateUI(); playTone('correct'); }
+  } else {
+    fb.textContent = `ඔබේ පිළිතුරේ ${correctCount} ක් නිවැරදියි . නැවත උත්සාහ කරන්න.`;
+    fb.style.color = 'var(--bad)';
+    playTone('wrong');
+  }
+}
+function resetAct2(){ document.querySelectorAll('.dropzone').forEach(z=>z.innerHTML=''); document.querySelectorAll('.draggable').forEach(d=>{ d.style.visibility='visible'; }); document.getElementById('act2fb').textContent=''; window.act2Answered=false; }
+
+// Activity 3 හිස් තැන් පුරවන්න logic
+function checkAct3(){
+  const a = document.getElementById('f1').value.trim().toLowerCase();
+  const b = document.getElementById('f2').value.trim().toLowerCase();
+  const c = document.getElementById('f11').value.trim().toLowerCase();
+  const fb = document.getElementById('act3fb');
+  const ok1 = (a==='read' || a==='input' || a==='read a, b, c');
+  const ok2 = (b==='read' || b==='input');
+  const ok3 = (c==='end' || c==='endif' || c==='end if' || c==='stop');
+  if(ok1 && ok2 && ok3){
+    fb.textContent = 'නිවැරදි ලෙස පුරවා ඇත.';
+    fb.style.color='var(--good)';
+    if(!window.act3Answered){ score+=2; completed+=1; window.act3Answered=true; updateUI(); playTone('correct'); }
+  } else {
+    fb.textContent = 'තවමත් කීපයක් වැරදී ඇත. "Read, Input, End" වැනි පද පිළිබඳ පරීක්ෂා කරන්න.';
+    fb.style.color='var(--bad)';
+    playTone('wrong');
+  }
+}
+function resetAct3(){ document.getElementById('f1').value=''; document.getElementById('f2').value=''; document.getElementById('f11').value=''; document.getElementById('act3fb').textContent=''; window.act3Answered=false; }
+
+// Activity 4 logic (නිවැරදි ව්‍යාජ කේතය තෝරන්න)
+document.querySelectorAll('#act4opts .opt').forEach(o=> o.addEventListener('click', ()=>{
+  document.querySelectorAll('#act4opts .opt').forEach(x=>x.dataset.selected='false');
+  o.dataset.selected='true';
+  document.querySelectorAll('#act4opts .opt').forEach(x=>x.style.outline='none');
+  o.style.outline='2px solid rgba(255,255,255,0.03)';
+}));
+function checkAct4(){
+  const selected = Array.from(document.querySelectorAll('#act4opts .opt')).find(x=>x.dataset.selected==='true');
+  const fb = document.getElementById('act4fb');
+  if(!selected){ alert('Please select an option.'); return; }
+  const val = parseInt(selected.getAttribute('data-val'));
+  if(val===1){
+    fb.textContent = 'නිවැරදි! This shows the correct IF condition for even numbers.';
+    fb.style.color='var(--good)';
+    if(!window.act4Answered){ score+=1; completed+=1; window.act4Answered=true; updateUI(); playTone('correct'); }
+    selected.classList.add('correct');
+  } else {
+    fb.textContent = 'වැරදියි. නැවත උත්සාහ කරන්න.';
+    fb.style.color='var(--bad)';
+    selected.classList.add('wrong');
+    playTone('wrong');
+  }
+}
+function resetAct4(){ document.getElementById('act4fb').textContent=''; document.querySelectorAll('#act4opts .opt').forEach(x=>{ x.dataset.selected='false'; x.classList.remove('correct','wrong'); x.style.outline='none'; }); window.act4Answered=false; }
+
+// Activity 5: quick quiz (3 MCQs)
+const quizQs = [
+  {q:'ආදානය සහ ප්‍රතිදානය සඳහා සංකේතය කුමක්ද?', opts:['Oval','Parallelogram','Diamond','Arrow'], a:1},
+  {q:'ආරම්භය හා අවසානය දක්වන සංකේතය කුමක්ද?', opts:['Oval','Rectangle','Diamond','Parallelogram'], a:0},
+  {q:'ක්‍රියාවලිය දක්වන සංකේතය කුමක්ද?', opts:['Rectangle','Diamond','Oval','Parallelogram'], a:0}
+];
+function renderQuiz(){
+  const area = document.getElementById('quizArea');
+  area.innerHTML='';
+  quizQs.forEach((qq, idx)=>{
+    const div = document.createElement('div');
+    div.className='card';
+    div.innerHTML = `<div class="small"><strong>Q${idx+1}.</strong> ${qq.q}</div>`;
+    const optsDiv = document.createElement('div'); optsDiv.className='options';
+    qq.opts.forEach((op, i)=>{
+      const o = document.createElement('div'); o.className='opt'; o.textContent = op; o.dataset.q = idx; o.dataset.i = i;
+      o.addEventListener('click', ()=>{ Array.from(optsDiv.children).forEach(c=>c.dataset.sel='false'); o.dataset.sel='true'; o.style.outline='2px solid rgba(255,255,255,0.03)'; });
+      optsDiv.appendChild(o);
+    });
+    div.appendChild(optsDiv);
+    area.appendChild(div);
+  });
+}
+renderQuiz();
+
+function checkAct5(){
+  const area = document.getElementById('quizArea');
+  let correct = 0;
+  for(let i=0;i<quizQs.length;i++){
+    const sel = area.querySelector(`[data-q="${i}"][data-sel="true"]`);
+    if(sel && parseInt(sel.dataset.i)===quizQs[i].a){
+      correct++; sel.classList.add('correct');
+    } else {
+      if(sel) sel.classList.add('wrong');
+    }
+  }
+  const fb = document.getElementById('act5fb');
+  fb.textContent = `You scored ${correct} / ${quizQs.length} in the quick quiz.`;
+  if(!window.act5Answered){ score += correct; completed += (correct>0?1:0); window.act5Answered=true; updateUI(); if(correct>0) playTone('correct'); }
+}
+
+// reset quiz
+function resetAct5(){ renderQuiz(); document.getElementById('act5fb').textContent=''; window.act5Answered=false; updateUI(); }
+
+// Update UI: progress bar and live score
+function updateUI(){
+  document.getElementById('liveScore').textContent = score;
+  const percent = Math.round((completed / 5) * 100);
+  document.getElementById('progBar').style.width = percent + '%';
+  if(completed >= 5){ document.getElementById('done').style.display='block'; document.getElementById('finalScore').textContent = score; showActivity('done'); }
+}
+
+// save results
+function saveResults(){
+  const name = studentEl.value.trim();
+  if(!name){ alert('Name missing'); return; }
+  const data = {
+    student: name,
+    score: score,
+    completed: completed,
+    time: new Date().toLocaleString(),
+    answers: { act1: act1Answered?true:false, act2: window.act2Answered?true:false, act3: window.act3Answered?true:false, act4: window.act4Answered?true:false, act5: window.act5Answered?true:false }
+  };
+  const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name.replace(/\s+/g,'_') + '_FlowPseudo_Game_Results.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  document.getElementById('doneMsg').textContent = 'Results saved to your device.';
+}
+
+// reset all
+function resetAll(){ if(!confirm('Reset all progress?')) return; score = 0; completed = 0; act1Answered = false; window.act2Answered=false; window.act3Answered=false; window.act4Answered=false; window.act5Answered=false; document.getElementById('studentName').value=''; resetAct1(); resetAct2(); resetAct3(); resetAct4(); resetAct5(); updateUI(); document.getElementById('intro').style.display='block'; showActivity('intro'); document.getElementById('done').style.display='none'; }
+
+function showActivity(id){ showActivityInternal(id); }
+function showActivityInternal(id){ const acts = ['act1','act2','act3','act4','act5','done','intro']; acts.forEach(a=>{ const el=document.getElementById(a); if(el) el.style.display='none'; }); const el = document.getElementById(id); if(el) el.style.display='block'; window.scrollTo({top:0, behavior:'smooth'}); }
+
+// initial state
+showActivityInternal('intro');
+</script>
+</body>
+</html>
